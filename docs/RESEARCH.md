@@ -3,7 +3,7 @@
 **Date:** 30 December 2026
 **Working name:** WinUnslopify (public name still to be chosen)
 **Status:** Research only. No product code or design has been started.
-**Follow-up report:** [PRODUCT_REPORT.md](PRODUCT_REPORT.md) — the seamless download plan, code-signing path, product scope and 30-day push plan.
+**Follow-up report:** [PRODUCT_REPORT.md](PRODUCT_REPORT.md) — the seamless download plan, code-signing path, product scope and 8–9-week push plan.
 
 Numbers such as GitHub stars and downloads are snapshots from late December 2026. They move quickly. Performance figures come from third-party tests unless stated otherwise.
 
@@ -20,7 +20,7 @@ Numbers such as GitHub stars and downloads are snapshots from late December 2026
 - **Local AI is worth offering, with hardware gates.** [Ollama](https://docs.ollama.com/windows) installs per user without admin and is practical for chat on 8 GB+ RAM (16 GB recommended). Local OpenCode needs a 64k context window. Our current estimate from third-party tests is that it is practical mainly on laptops with roughly 16 GB+ of video memory. Most laptop owners should use OpenCode with a cloud model instead.
 - **Prism is confirmed:** [FortoGraphy/prism-download-manager](https://github.com/FortoGraphy/prism-download-manager), MIT, Tauri 2 + React + Rust. It is impressive and very young (created October 2026), has unsigned installers and an unproven maintenance record. It is a good catalog app and a design lesson, not a mature dependency.
 - **Manufacturer "startup engines" should start as hand-offs, not automation.** Detect the brand, show the exact battery-health setting, open the official app, and explain it. Add automated charge limits only for specific models we can test. Hints from [G-Helper](https://github.com/seerge/g-helper) and [Lenovo Legion Toolkit](https://github.com/LenovoLegionToolkit-Team/LenovoLegionToolkit) show the automation is possible, but it is model-specific, partly GPL-licensed, and needs ongoing maintenance.
-- **Recommended build:** a C# .NET 10 + WPF single signed EXE, with an unelevated interface and a small allowlisted elevated worker; WinGet for installs; JSON recipes; local logs; explicit undo. Start with a low-risk "Setup Wizard" (v0.1), then add reversible tweaks and profiles (v0.2), then verified manufacturer recipes (v0.3).
+- **Recommended build:** a C# .NET 10 + WPF app with an unelevated interface and a small allowlisted elevated worker. Invited testers get a self-contained single EXE; public releases use a signed Velopack one-click installer. WinGet for installs; JSON recipes; local logs; explicit undo. Start with a low-risk "Setup Wizard" (v0.1), then add reversible tweaks and profiles (v0.2), verified manufacturer recipes (v0.3), and a read-only update and security checkup (v0.4). See [PRODUCT_REPORT.md](PRODUCT_REPORT.md) for the download, signing and roadmap details.
 - **Next step is validation, not coding:** run the interviews, mockup tests, three-laptop checks and go/no-go gates in Section 8. If they pass, build the v0.1 Setup Wizard. If they fail, rework the idea or test a cheaper profile pack first.
 
 ---
@@ -311,7 +311,8 @@ This is the version we should build first. It is much smaller and safer than a f
 ### 6.3 Later versions
 
 - **v0.2 — Safe tweaks and profiles.** Add a small allowlist of reversible tweaks: advertising ID off, tips/suggestions off, Start recommendations off, Recall/Copilot off where present, visual effects, startup toggles with backup, battery saver tweaks. Use a Win11Op-style journal. Add JSON profile export/import with a strict schema: recipe IDs and app IDs only; no commands, URLs or scripts. Import shows a diff and skips unknown IDs.
-- **v0.3 — Verified manufacturer recipes and community profiles.** Add Tier 2 recipes only for models we tested. Built-in profiles first (Student, Developer, Family, Creative, Gaming). Community profiles by pull request with review, version pinning and a clear "not verified on your exact model" warning.
+- **v0.3 — Verified manufacturer recipes.** Add Tier 2 recipes only for models we tested, with read-back verification and undo. Health explainers (sleep and drain, battery trend, SSD summary) are described in [PRODUCT_REPORT.md](PRODUCT_REPORT.md) Section 3.3.
+- **v0.4 — Update and security checkup, plus community profiles.** Add a read-only update and security checklist with deep links. After built-in profiles (Student, Developer, Family, Creative, Gaming) are stable, allow community profiles by pull request with review, version pinning and a clear "not verified on your exact model" warning. [PRODUCT_REPORT.md](PRODUCT_REPORT.md) is the newer source for roadmap versions and release order.
 - **Not planned:** registry cleaner, Defender/Update/UAC/firewall toggles, BIOS updates, fan control, ISO builder, unattended Windows installation, benchmark scores.
 
 ### 6.4 Profiles
@@ -333,7 +334,7 @@ Rules: only allowlisted IDs; pinned app IDs; no remote executable content; ignor
 
 ### 6.5 Architecture and stack
 
-**Recommendation:** C# .NET 10 (LTS) + WPF, shipped as a signed, self-contained single EXE. Start x64; add ARM64 later.
+**Recommendation:** C# .NET 10 (LTS) + WPF. The app binary is a self-contained single EXE. Invited testers get it directly; public releases wrap it in a signed Velopack one-click installer (see [PRODUCT_REPORT.md](PRODUCT_REPORT.md) Section 2.4). Start with Intel/AMD (x64); add ARM64 later.
 
 | Option | Verdict |
 |---|---|
@@ -351,7 +352,7 @@ Rules: only allowlisted IDs; pinned app IDs; no remote executable content; ignor
 - Services: WinGet for installs; CIM/WMI (Windows hardware query interfaces) for hardware; `powercfg` for power and battery report; Settings deep links for things Windows already does well (startup apps, Windows Update, battery saver); `reg export` and explicit inverse writes only for allowlisted values.
 - Before a run: `winget export` backup; attempt `Checkpoint-Computer` and report failure (System Protection may be off; Windows allows one restore point per 24 hours; virtualization-based security (VBS) and 60-day limits exist; do not treat restore points as per-run undo); record prior values.
 - Journal and logs in `%LOCALAPPDATA%\<App>\runs\<timestamp>\`: plan, before/after values, command output, exit codes, verification results, undo status. No secrets. No cloud.
-- Updates: GitHub Releases with signed builds, optional in-app update check, no background service. Add to WinGet once stable. Avoid Microsoft Store for v1 because required elevation is likely to be rejected.
+- Updates: GitHub Releases with signed builds. Public v0.1 uses Velopack for one-click install and signed in-app updates; no background service. Add to WinGet once the public installer is stable. Avoid Microsoft Store for v1 because required elevation is likely to be rejected.
 - Do not build on Dev Home (discontinued May 2025) or use WinGet Configuration as the rollback engine. WinGet Configuration is useful for curated package/settings setup and `test` dry-runs, but it has no transactional rollback and had a DSC (Desired State Configuration) 3.3 compatibility break in December 2026.
 
 ### 6.6 Rough effort
@@ -364,6 +365,7 @@ These are planning ranges for one developer working regularly with AI help, not 
 | v0.1 Setup Wizard (scan, plan, app install, battery report, AI card, report) | 3–5 weeks |
 | Code signing setup, GitHub Actions, VM + hardware testing, docs | 1–2 weeks |
 | v0.2 safe reversible tweaks + profiles | 2–4 weeks |
+| v0.4 update and security checkup + reviewed community profiles | 4–8 weeks (estimate) |
 | Tier 2 manufacturer recipe for one owned model | 2–4 weeks per model (first recipe) |
 | Ongoing QA for each Tier 2 recipe | A few hours per Windows feature update; 1–2 days when the OEM app or BIOS changes (estimate) |
 | Public beta with signed builds and support docs | 4–8 weeks after v0.1 |
@@ -413,11 +415,11 @@ The earlier estimate of 1–2 months to a polished public beta still looks reaso
 
 - **SmartScreen is the first real user test.** A new unsigned installer will show "Windows protected your PC". That is a major conversion and trust problem for a non-technical audience.
 - **Options:**
-  - **SignPath Foundation:** free for qualifying open-source projects, but discretionary, requires OSI license, active releases, documented policy and manual approval per release. The certificate is issued to SignPath Foundation.
-  - **Azure Artifact Signing (formerly Trusted Signing):** Basic plan about $9.99/month for 5,000 signatures. Identity validation takes days; eligible countries differ across Microsoft pages. Verify in the Azure portal.
-  - **OV certificate:** typically $150–300/year plus identity validation and hardware token.
+  - **SignPath Foundation:** free for qualifying open-source projects, but discretionary. Requires an OSI-approved open-source license for all parts, an active project already released in the form to be signed, documented policies, and manual approval for each release. The certificate is issued to SignPath Foundation, and executable downloads need a verifiable reputation.
+  - **Azure Artifact Signing (formerly Trusted Signing):** Basic plan about $9.99/month for 5,000 signatures. Identity validation takes days. Organizations in the USA, Canada, EU and UK; individual developers only in the USA and Canada. Verify in the Azure portal.
+  - **OV certificate:** typically $150–300/year plus identity validation and a hardware token or cloud key storage.
   - **EV certificate:** $400+/year. Since 2024, EV no longer gives an instant SmartScreen bypass.
-- **Plan:** apply for SignPath if eligible; budget Azure Artifact Signing or an OV certificate as a fallback. Sign every release with the same identity so reputation can accumulate. Expect SmartScreen warnings at first.
+- **Plan:** choose one publisher identity before the first public release. Keep the beta invitation-only while a free SignPath Foundation application is pending; if approved, SignPath Foundation is the publisher for public releases. Otherwise start public releases with Azure Artifact Signing or an OV certificate and keep that identity. Do not switch identities after public launch, because reputation does not carry across certificates. Expect SmartScreen warnings at first. The full sequence is in [PRODUCT_REPORT.md](PRODUCT_REPORT.md) Section 2.5.
 - **Verifiable releases:** enable GitHub immutable releases and build provenance attestations (`actions/attest`). Publish SHA-256 checksums too, but remember they only prove integrity if the release itself is trusted.
 - **Build in public:** GitHub Actions from the tagged source, no untracked binaries, branch protection, dependency review, a SECURITY.md and a clear threat model. An admin utility is a high-value target.
 
@@ -435,7 +437,7 @@ Each experiment has a pass gate. If a gate fails, fix the wording or scope first
 | 4 | **OEM battery hand-offs** | Is the named app and setting present and accurate on each laptop? Can we open it reliably? | Correct app and setting instructions on every tested laptop; no invented features | Fix the text; keep Tier 1 only; no automation without a test device |
 | 5 | **WinGet on clean Windows 11 Home and Pro VMs** | Install, skip-if-installed, failure and uninstall paths; new IDs `FortoGraphy.Prism`, `Anomaly.OpenCode`, `Ollama.Ollama`, `OpenWebUI.OpenWebUI`; ARM64 | 100% of the default catalog installs or skips correctly; failures show a reason; rollback list is accurate | Cut or replace failing packages |
 | 6 | **Undo and restore** | System Protection on/off, 24-hour restore-point limit, reg export/import, power setting rollback, app cleanup | Every reversible action can be undone on a fresh VM and on the Yoga; a failed restore point is reported, not hidden | Cut any action without a reliable inverse |
-| 7 | **Signing path** | SignPath eligibility, or Azure Artifact Signing/OV country, identity and cost | Signing route confirmed and funded before public beta | Private beta only; do not announce public downloads |
+| 7 | **Signing path** | SignPath eligibility, or Azure Artifact Signing/OV country, identity and cost | One signing route confirmed and funded before any public release | Invitation-only beta only; do not announce public downloads |
 | 8 | **Name and trademark check** | Public name, domain, GitHub org, confusingly similar tools | No blocking conflict; name, domain and handle reserved | Choose another name |
 
 **Stop rule:** if gates 1 and 2 fail after two rounds, do not build the app. Test a profile pack or guide instead. "WinUnslopify" can stay as the repo name, but it is long and negative for a mainstream audience.
@@ -447,7 +449,7 @@ Each experiment has a pass gate. If a gate fails, fix the wording or scope first
 - **Scope of the first release:** recommended: the v0.1 Setup Wizard only, and only if the Section 8 gates pass. No raw tweak engine.
 - **Local AI default:** Ollama + Open WebUI Desktop (one runtime, OpenCode-ready) or Jan (simpler chat-only). Test both on real laptops before choosing.
 - **Target hardware:** which 2–3 physical laptops can we use for testing? Without at least one ASUS/Dell/HP machine, keep manufacturer recipes at Tier 1.
-- **Code signing budget:** free SignPath application vs paid Azure Artifact Signing/OV certificate.
+- **Code signing route and budget:** choose one publisher identity before public launch. Free route: invitation-only beta while applying to SignPath Foundation. Paid route: Azure Artifact Signing or an OV certificate from the first public release. See [PRODUCT_REPORT.md](PRODUCT_REPORT.md) Section 2.5.
 - **Public name:** keep "WinUnslopify" or choose a shorter product name.
 - **Windows 10:** recommend targeting Windows 11 only and showing a clear warning to Windows 10 users, because security support ended in October 2025.
 
